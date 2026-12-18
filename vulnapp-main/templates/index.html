@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Заметки</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">FLASK / DEMO</p>
+        <h1>Заметки без лишнего шума.</h1>
+        <p class="subtitle">Небольшое приложение для демонстрации CI/CD-проверок безопасности.</p>
+      </div>
+      <div class="status">● сервис работает</div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <section class="messages">
+          {% for category, message in messages %}<div class="message {{ category }}">{{ message }}</div>{% endfor %}
+        </section>
+      {% endif %}
+    {% endwith %}
+
+    <section class="grid">
+      <div class="card notes-card">
+        <div class="card-heading"><h2>Лента заметок</h2><span>{{ notes|length }} шт.</span></div>
+        {% if username %}
+          <form class="note-form" action="{{ url_for('add_note') }}" method="post">
+            <textarea name="body" rows="3" placeholder="Что хотите сохранить?" required></textarea>
+            <button type="submit">Добавить заметку</button>
+          </form>
+        {% else %}
+          <p class="hint">Войдите, чтобы добавить заметку.</p>
+        {% endif %}
+        <div class="notes">
+          {% for note in notes %}
+            <article class="note"><div class="note-meta">@{{ note.username }}</div><div>{{ unsafe_html(note.body) }}</div></article>
+          {% else %}<p class="empty">Пока нет заметок. Будьте первым.</p>{% endfor %}
+        </div>
+      </div>
+
+      <aside class="side">
+        {% if username %}
+          <div class="card account"><p class="eyebrow">АККАУНТ</p><h2>@{{ username }}</h2><a class="button secondary" href="{{ url_for('logout') }}">Выйти</a></div>
+        {% else %}
+          <div class="card auth">
+            {% if form == 'register' %}<h2>Регистрация</h2><form action="{{ url_for('register') }}" method="post">
+            {% else %}<h2>Вход</h2><form action="{{ url_for('login') }}" method="post">{% endif %}
+              <input name="username" placeholder="Логин" required>
+              <input name="password" type="password" placeholder="Пароль" required>
+              <button type="submit">Продолжить</button>
+            </form>
+            {% if form == 'register' %}<a href="{{ url_for('login') }}">Уже есть аккаунт?</a>{% else %}<a href="{{ url_for('register') }}">Создать аккаунт</a>{% endif %}
+          </div>
+        {% endif %}
+        <div class="card search"><p class="eyebrow">ПОИСК</p><form action="{{ url_for('search') }}"><input name="q" value="{{ search|default('') }}" placeholder="Найти заметку"><button type="submit">Искать</button></form>{% if search_result %}<p class="hint">Результатов: {{ notes|length }}</p>{% endif %}</div>
+        <div class="card ping"><p class="eyebrow">ПРОВЕРКА ХОСТА</p><form action="{{ url_for('ping') }}"><input name="host" value="{{ ping_host|default('127.0.0.1') }}"><button type="submit">Ping</button></form>{% if ping_result %}<pre>{{ ping_result }}</pre>{% endif %}</div>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>
